@@ -25,6 +25,8 @@ On a CPU host that supports Python web services, upload the app or place the pro
 
 Three.js centers and scales a display copy for the orbit camera. Measurements come from the original exported coordinates. D3 groups the filtered records by category to calculate medians and counts records in fixed price bands.
 
+**Mascot:** The header pudding chef (`static/mascot.jpg`) is an original AI-generated illustration made for this project; it is not Sanrio artwork.
+
 **Fonts:** Display and UI headings bundle **Cherry Bomb One** and **Fredoka** (both SIL Open Font License) locally in `static/vendor/fonts/` alongside their `OFL.txt` license files.
 
 ## Mesh source
