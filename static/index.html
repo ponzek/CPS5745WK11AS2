@@ -9,12 +9,22 @@
 <script type="module" src="static/main.js"></script>
 </head>
 <body>
-<header><div><span class="icon" aria-hidden="true">🍮</span><h1>Pompompurin Café</h1><p>Which furniture categories fit your café budget?</p></div></header>
+<header><div><span class="icon" aria-hidden="true">🍮</span><h1>Pompompurin Café</h1><p>Which furniture fits your café budget? Explore 17 real 3D models and 2,900+ IKEA listings.</p></div></header>
 <main>
 <section class="card mesh"><h2>Explore the café models</h2>
 <label for="model">Mesh</label><select id="model"></select>
 <p class="hint">Drag to rotate · Scroll to zoom</p>
 <div id="viewer" aria-label="Interactive café mesh"></div>
+<div class="viewer-controls">
+  <button id="spin" type="button" aria-pressed="true">⟳ Auto-rotate</button>
+  <div class="swatches" role="group" aria-label="Mesh color">
+    <button type="button" class="swatch" data-color="#b96c34" aria-label="Caramel" title="Caramel" aria-pressed="true" style="background:#b96c34"></button>
+    <button type="button" class="swatch" data-color="#f2c14e" aria-label="Pudding yellow" title="Pudding yellow" aria-pressed="false" style="background:#f2c14e"></button>
+    <button type="button" class="swatch" data-color="#6b3e1f" aria-label="Purin brown" title="Purin brown" aria-pressed="false" style="background:#6b3e1f"></button>
+    <button type="button" class="swatch" data-color="#7cc6b2" aria-label="Mint" title="Mint" aria-pressed="false" style="background:#7cc6b2"></button>
+  </div>
+  <button id="snapshot" type="button">📸 Snapshot</button>
+</div>
 <p id="mesh-error" role="status"></p><dl id="measures"></dl>
 <div class="category-link"><span>Related catalog category: <strong id="related-category">—</strong></span> <button id="show-in-charts" type="button">Show in budget charts</button></div>
 <p class="hint">Bounds use ModelNet coordinate units. Category links are author-chosen by topic; no mesh is a specific IKEA product.</p>
@@ -23,9 +33,12 @@
 <section class="card prices"><h2>Plan the furniture budget</h2>
 <p>IKEA Saudi Arabia catalog snapshot · April 2020 · Prices in Saudi riyals (SAR)</p>
 <div class="filters"><label>Category<select id="category"><option value="">All categories</option></select></label>
-<label>Maximum price (SAR)<input id="budget" type="number" min="0" step="any" placeholder="Any price"></label></div>
+<label>Maximum price (SAR)<input id="budget" type="number" min="0" step="any" placeholder="Any price"></label>
+<button id="reset-filters" type="button">Reset filters</button></div>
 <p id="count" role="status"></p>
-<h3>Median price by category</h3><div class="chart" id="medians"></div>
+<h3>Median price by category</h3>
+<p class="hint">Click a bar to filter and show a matching 3D model.</p>
+<div class="chart" id="medians"></div>
 <h3>Listings by price range</h3><div class="chart" id="histogram"></div>
 <a href="https://www.kaggle.com/datasets/ahmedkallam/ikea-sa-furniture-web-scraping">Kaggle dataset</a> ·
 <a href="https://github.com/rfordatascience/tidytuesday/tree/main/data/2020/2020-11-03">CSV mirror and data dictionary</a>
@@ -35,7 +48,7 @@
 <div class="filters"><label>Class group<select id="modelnet-filter"><option value="furniture">Furniture classes (12)</option><option value="all">All 40 classes</option></select></label></div>
 <p id="modelnet-legend"><span class="train-key">■ Train</span> · <span class="test-key">■ Test</span> · <span class="viewer-key">Bold labels</span> appear in the 3D viewer</p>
 <div class="chart" id="modelnet-chart"></div>
-<p class="hint">Truncated two-word class names (such as night → night_stand) were restored from object_id.</p>
+<p class="hint">Truncated two-word class names (such as night → night_stand) were restored from object_id. Click a bold class to view its 3D model.</p>
 <a href="https://drive.google.com/file/d/1BRHZnENn84oWHilxoWN5BvqOFbSDTKCn/view">metadata_modelnet40.csv</a> ·
 <a href="https://drive.google.com/drive/folders/1i8I1LW76CKk8ZkmxFJRdoC1e-qOMSxCi">ModelNet40 folder</a>
 </section>

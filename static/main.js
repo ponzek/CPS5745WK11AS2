@@ -10,9 +10,15 @@ async function get(path) {
 
 const CATEGORY_LINK = {
   chair: 'Chairs',
-  table: 'Café furniture',
+  table: 'Tables & desks',
+  desk: 'Tables & desks',
   stool: 'Bar furniture',
-  bench: 'Outdoor furniture'
+  bench: 'Outdoor furniture',
+  sofa: 'Sofas & armchairs',
+  bed: 'Beds',
+  wardrobe: 'Wardrobes',
+  bookshelf: 'Bookcases & shelving units',
+  tv_stand: 'TV & media furniture'
 };
 const meshesPromise = get('api/meshes');
 
@@ -21,12 +27,16 @@ async function setupMeshes() {
   const selector = $('model');
   for (const [cat, items] of d3.group(models, m => m.category)) {
     const group = document.createElement('optgroup');
-    group.label = cat.charAt(0).toUpperCase() + cat.slice(1);
+    const clean = cat.replace(/_/g, ' ');
+    group.label = clean.charAt(0).toUpperCase() + clean.slice(1);
     for (const mesh of items) group.append(new Option(mesh.model_id, mesh.model_id));
     selector.append(group);
   }
   selector.value = 'chair_0866';
   let draw;
+  const spinBtn = $('spin');
+  const snapBtn = $('snapshot');
+  const swatches = [...document.querySelectorAll('.swatch')];
   try {
     const host = $('viewer');
     const renderer = new THREE.WebGLRenderer({antialias: true});
@@ -37,11 +47,21 @@ async function setupMeshes() {
     const camera = new THREE.PerspectiveCamera(42, 1, 0.01, 100);
     camera.up.set(0, 0, 1);
     const controls = new OrbitControls(camera, renderer.domElement);
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 2.0;
     const sun = new THREE.DirectionalLight('#fff4d9', 2.4);
     sun.position.set(3, -4, 7);
     scene.add(sun, new THREE.HemisphereLight('#fff8df', '#80522c', 1.6));
     const material = new THREE.MeshStandardMaterial({color: '#b96c34', side: THREE.DoubleSide});
     let mesh;
+    let spinOn = true;
+    let rafId = 0;
+    function tick() {
+      if (!spinOn) return;
+      controls.update();
+      renderer.render(scene, camera);
+      rafId = requestAnimationFrame(tick);
+    }
     new ResizeObserver(() => {
       const {clientWidth: width, clientHeight: height} = host;
       if (!width || !height) return;
@@ -51,6 +71,28 @@ async function setupMeshes() {
       renderer.render(scene, camera);
     }).observe(host);
     controls.addEventListener('change', () => renderer.render(scene, camera));
+    spinBtn.addEventListener('click', () => {
+      spinOn = !spinOn;
+      controls.autoRotate = spinOn;
+      spinBtn.setAttribute('aria-pressed', String(spinOn));
+      if (spinOn) tick();
+      else cancelAnimationFrame(rafId);
+    });
+    for (const btn of swatches) {
+      btn.addEventListener('click', () => {
+        material.color.set(btn.dataset.color);
+        renderer.render(scene, camera);
+        for (const s of swatches) s.setAttribute('aria-pressed', String(s === btn));
+      });
+    }
+    snapBtn.addEventListener('click', () => {
+      renderer.render(scene, camera);
+      const link = document.createElement('a');
+      link.href = renderer.domElement.toDataURL('image/png');
+      link.download = `${selector.value || 'mesh'}.png`;
+      link.click();
+    });
+    tick();
     draw = data => {
       if (mesh) {
         scene.remove(mesh);
@@ -73,6 +115,7 @@ async function setupMeshes() {
     };
   } catch {
     $('mesh-error').textContent = 'The 3D viewer requires browser WebGL. Measurements are still available.';
+    for (const btn of [spinBtn, snapBtn, ...swatches]) btn.disabled = true;
   }
 
   let selection = 0;
@@ -145,17 +188,39 @@ function svg(id, width, height, label) {
   return d3.select($(id)).append('svg').attr('viewBox', [0, 0, width, height])
     .attr('role', 'group').attr('aria-label', label);
 }
-function medians(rows) {
+function medians(rows, models) {
   const grouped = d3.rollups(rows, values => ({count: values.length, price: d3.median(values, d => d.price)}), d => d.category)
     .sort((a,b) => d3.descending(a[1].price, b[1].price));
-  const plot = svg('medians', 620, 195, 'Median catalog price by category');
-  const x = d3.scaleLinear([0, d3.max(grouped, d => d[1].price)], [135, 600]).nice();
-  const y = d3.scaleBand(grouped.map(d => d[0]), [12, 146]).padding(.24);
-  plot.append('g').attr('transform','translate(135,0)').call(d3.axisLeft(y).tickSize(0));
-  plot.append('g').attr('transform','translate(0,146)').call(d3.axisBottom(x).ticks(6));
-  plot.append('text').attr('x',365).attr('y',187).attr('text-anchor','middle').text('Median price (SAR)');
-  const bars = plot.selectAll('rect').data(grouped).join('rect').attr('x',135)
-    .attr('y',d => y(d[0])).attr('height',y.bandwidth()).attr('width',d => x(d[1].price) - 135).attr('fill','#b56d38');
+  const height = grouped.length * 26 + 60;
+  const plot = svg('medians', 620, height, 'Median catalog price by category');
+  const x = d3.scaleLinear([0, d3.max(grouped, d => d[1].price)], [230, 600]).nice();
+  const y = d3.scaleBand(grouped.map(d => d[0]), [12, height - 49]).padding(.24);
+  plot.append('g').attr('transform','translate(230,0)').call(d3.axisLeft(y).tickSize(0));
+  plot.append('g').attr('transform',`translate(0,${height - 49})`).call(d3.axisBottom(x).ticks(6));
+  plot.append('text').attr('x',415).attr('y',height - 8).attr('text-anchor','middle').text('Median price (SAR)');
+  const bars = plot.selectAll('rect').data(grouped).join('rect').attr('x',230)
+    .attr('y',d => y(d[0])).attr('height',y.bandwidth()).attr('width',d => x(d[1].price) - 230).attr('fill','#b56d38')
+    .classed('clickable', true);
+  function pickCategory([cat]) {
+    const catSelect = $('category');
+    if ([...catSelect.options].some(o => o.value === cat)) {
+      catSelect.value = cat;
+      catSelect.dispatchEvent(new Event('change'));
+    }
+    const match = models.find(m => CATEGORY_LINK[m.category] === cat);
+    if (match) {
+      const modelSelect = $('model');
+      modelSelect.value = match.model_id;
+      modelSelect.dispatchEvent(new Event('change'));
+    }
+  }
+  bars.on('click', (_, d) => pickCategory(d))
+    .on('keydown', (event, d) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        pickCategory(d);
+      }
+    });
   tooltips(bars, ([name, d]) => `${name}: ${currency(d.price)} SAR median · ${d.count} listings`);
 }
 function histogram(rows) {
@@ -178,7 +243,7 @@ function histogram(rows) {
   tooltips(bars,d => `${d.label} SAR · ${d.count} listings`);
 }
 async function setupCharts() {
-  const {rows} = await get('api/furniture');
+  const [{rows}, models] = await Promise.all([get('api/furniture'), meshesPromise.catch(() => [])]);
   for (const name of [...new Set(rows.map(d => d.category))].sort()) $('category').add(new Option(name));
   function update() {
     tip.hidden = true;
@@ -190,11 +255,17 @@ async function setupCharts() {
       $('medians').textContent = $('histogram').textContent = 'No listings match these filters.';
       return;
     }
-    medians(filtered);
+    medians(filtered, models);
     histogram(filtered);
   }
   $('category').addEventListener('change',update);
   $('budget').addEventListener('input',update);
+  $('reset-filters').addEventListener('click', () => {
+    $('category').value = '';
+    $('budget').value = '';
+    $('category').dispatchEvent(new Event('change'));
+    $('budget').dispatchEvent(new Event('input'));
+  });
   update();
 }
 setupMeshes().catch(() => { $('mesh-error').textContent = 'Mesh data could not be loaded.'; });
@@ -270,7 +341,23 @@ async function setupModelNet() {
       .attr('stroke', '#422817').attr('stroke-width', 1.5).style('pointer-events', 'none');
     const hitBars = plot.append('g').selectAll('rect').data(rows).join('rect')
       .attr('x', x(0)).attr('y', d => y(d.class)).attr('height', y.bandwidth())
-      .attr('width', d => x(d.total) - x(0)).attr('fill', 'transparent');
+      .attr('width', d => x(d.total) - x(0)).attr('fill', 'transparent')
+      .classed('clickable', d => viewerCategories.has(d.class));
+    function viewClassMesh(d) {
+      const match = models.find(m => m.category === d.class);
+      if (!match) return;
+      const modelSelect = $('model');
+      modelSelect.value = match.model_id;
+      modelSelect.dispatchEvent(new Event('change'));
+      modelSelect.closest('.card').scrollIntoView({behavior: 'smooth', block: 'nearest'});
+    }
+    hitBars.on('click', (_, d) => viewClassMesh(d))
+      .on('keydown', (event, d) => {
+        if ((event.key === 'Enter' || event.key === ' ') && viewerCategories.has(d.class)) {
+          event.preventDefault();
+          viewClassMesh(d);
+        }
+      });
     tooltips(hitBars, d => `${d.class} · train ${d.train} · test ${d.test} · total ${d.total}`);
   }
   filter.addEventListener('change', update);

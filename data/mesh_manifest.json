@@ -119,5 +119,71 @@
     "sha256": "17dded7433355add193eb7124b6b3ff6ebbc2490fdfd48decb0128c8834ba3dc",
     "source_url": "https://drive.google.com/file/d/1vQiqbIQZxjg77RVX6IDb72d7zabB9aKe/view",
     "geometry": "meshes/bench_0010.json"
+  },
+  {
+    "model_id": "sofa_0003",
+    "category": "sofa",
+    "split": "train",
+    "filename": "sofa_0003.off",
+    "drive_id": "1wcVtDNthqD2SdBDw85_7Z3cdyGc4L4FT",
+    "bytes": 67470,
+    "sha256": "d7d3252c3289713c8afa1d4ed0804a7f70391b12589f5ba015ee7c86674c4774",
+    "source_url": "https://drive.google.com/file/d/1wcVtDNthqD2SdBDw85_7Z3cdyGc4L4FT/view",
+    "geometry": "meshes/sofa_0003.json"
+  },
+  {
+    "model_id": "bed_0001",
+    "category": "bed",
+    "split": "train",
+    "filename": "bed_0001.off",
+    "drive_id": "1C6DUa0eaS4CuyzP1na4BwEKIeQ0lOj4X",
+    "bytes": 76162,
+    "sha256": "417f859e6311d72a66baa6866462f3fdedf8f1b5b808472779383da6b3ab9160",
+    "source_url": "https://drive.google.com/file/d/1C6DUa0eaS4CuyzP1na4BwEKIeQ0lOj4X/view",
+    "geometry": "meshes/bed_0001.json"
+  },
+  {
+    "model_id": "wardrobe_0002",
+    "category": "wardrobe",
+    "split": "train",
+    "filename": "wardrobe_0002.off",
+    "drive_id": "1DWvZF7KOb5WgueRxYEXK1567Cwjt2y_n",
+    "bytes": 56959,
+    "sha256": "8678b67dabfc5f58c086a402c50ed4fcbeec4e3e1e2dcc3d03ac543b12263451",
+    "source_url": "https://drive.google.com/file/d/1DWvZF7KOb5WgueRxYEXK1567Cwjt2y_n/view",
+    "geometry": "meshes/wardrobe_0002.json"
+  },
+  {
+    "model_id": "bookshelf_0006",
+    "category": "bookshelf",
+    "split": "train",
+    "filename": "bookshelf_0006.off",
+    "drive_id": "1ALa4Ivrh6wUdqTdPBE7yHeFOjn76ufgT",
+    "bytes": 22986,
+    "sha256": "72726e1924706a7cf71803577df61a734e97435e2ea041b27b6273d3f6233548",
+    "source_url": "https://drive.google.com/file/d/1ALa4Ivrh6wUdqTdPBE7yHeFOjn76ufgT/view",
+    "geometry": "meshes/bookshelf_0006.json"
+  },
+  {
+    "model_id": "tv_stand_0001",
+    "category": "tv_stand",
+    "split": "train",
+    "filename": "tv_stand_0001.off",
+    "drive_id": "1NUajlTJuR-vxRts_NnQ-v657kdoEhkWz",
+    "bytes": 16219,
+    "sha256": "c89e2b79c53324293d8f8720f6b0f5dbd36d020a3b39138cb30a5722fe19f17c",
+    "source_url": "https://drive.google.com/file/d/1NUajlTJuR-vxRts_NnQ-v657kdoEhkWz/view",
+    "geometry": "meshes/tv_stand_0001.json"
+  },
+  {
+    "model_id": "desk_0002",
+    "category": "desk",
+    "split": "train",
+    "filename": "desk_0002.off",
+    "drive_id": "1iTvEtJiKVKI34KLnhT4kxHQnpsXEC0mI",
+    "bytes": 75733,
+    "sha256": "b421415e98c85ef628b02d637823a3af0af968ed8201da262bb0a2d2c38a41a6",
+    "source_url": "https://drive.google.com/file/d/1iTvEtJiKVKI34KLnhT4kxHQnpsXEC0mI/view",
+    "geometry": "meshes/desk_0002.json"
   }
 ]

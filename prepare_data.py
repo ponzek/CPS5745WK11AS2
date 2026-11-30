@@ -5,7 +5,18 @@ import math
 import sys
 from pathlib import Path
 
-GROUPS = {"Chairs", "Bar furniture", "Café furniture", "Outdoor furniture"}
+GROUPS = {
+    "Chairs",
+    "Bar furniture",
+    "Café furniture",
+    "Outdoor furniture",
+    "Tables & desks",
+    "Sofas & armchairs",
+    "Beds",
+    "Wardrobes",
+    "Bookcases & shelving units",
+    "TV & media furniture",
+}
 source = Path(sys.argv[1])
 seen = set()
 items = []
