@@ -53,5 +53,71 @@
     "sha256": "86f03419c765bc1d6eec5bbd65067ad3bf3b881b0badac52f57ba16c8e9b4275",
     "source_url": "https://drive.google.com/file/d/1u-iLiUTV_JeLq2nqkE6Wee7o6gmcJsPK/view",
     "geometry": "meshes/chair_0869.json"
+  },
+  {
+    "model_id": "table_0002",
+    "category": "table",
+    "split": "train",
+    "filename": "table_0002.off",
+    "drive_id": "1q67hKWeeWlbgYwC7ncZQOdGxrVa95B6e",
+    "bytes": 20032,
+    "sha256": "202601149d8e8dc3378322d86ae0ced71b24602a513142d4cb9d0ea46a587be0",
+    "source_url": "https://drive.google.com/file/d/1q67hKWeeWlbgYwC7ncZQOdGxrVa95B6e/view",
+    "geometry": "meshes/table_0002.json"
+  },
+  {
+    "model_id": "table_0004",
+    "category": "table",
+    "split": "train",
+    "filename": "table_0004.off",
+    "drive_id": "1RHNlYjuzL5oNNSD72OOikLhAvVRvQVps",
+    "bytes": 17573,
+    "sha256": "db21595cea6c60d1091fa5bf36c07b33716b04e511e62671ab61f2cddc715015",
+    "source_url": "https://drive.google.com/file/d/1RHNlYjuzL5oNNSD72OOikLhAvVRvQVps/view",
+    "geometry": "meshes/table_0004.json"
+  },
+  {
+    "model_id": "stool_0001",
+    "category": "stool",
+    "split": "train",
+    "filename": "stool_0001.off",
+    "drive_id": "1KvwNUbC1HvzlFhZ_myRbNws_vwjYDcL2",
+    "bytes": 103118,
+    "sha256": "98c7ff6333348409b284daeba05ef60940741c001b69832011c429ce09ff3a41",
+    "source_url": "https://drive.google.com/file/d/1KvwNUbC1HvzlFhZ_myRbNws_vwjYDcL2/view",
+    "geometry": "meshes/stool_0001.json"
+  },
+  {
+    "model_id": "stool_0002",
+    "category": "stool",
+    "split": "train",
+    "filename": "stool_0002.off",
+    "drive_id": "1m0aQTKvsIYjEnSTgEIVLJcPg-LPSxWGD",
+    "bytes": 17605,
+    "sha256": "f232c27066346438ea19f586a31d0f8ec262a667d37461a5ffcfe9f8a6e4d381",
+    "source_url": "https://drive.google.com/file/d/1m0aQTKvsIYjEnSTgEIVLJcPg-LPSxWGD/view",
+    "geometry": "meshes/stool_0002.json"
+  },
+  {
+    "model_id": "bench_0005",
+    "category": "bench",
+    "split": "train",
+    "filename": "bench_0005.off",
+    "drive_id": "11uJ9B8AftO7dlIca38fTiVbtXTJ1oFi6",
+    "bytes": 20560,
+    "sha256": "f69e08c3b45a1017cab255b93d062ac055b74c6da505a358837c5d73888a91ca",
+    "source_url": "https://drive.google.com/file/d/11uJ9B8AftO7dlIca38fTiVbtXTJ1oFi6/view",
+    "geometry": "meshes/bench_0005.json"
+  },
+  {
+    "model_id": "bench_0010",
+    "category": "bench",
+    "split": "train",
+    "filename": "bench_0010.off",
+    "drive_id": "1vQiqbIQZxjg77RVX6IDb72d7zabB9aKe",
+    "bytes": 40663,
+    "sha256": "17dded7433355add193eb7124b6b3ff6ebbc2490fdfd48decb0128c8834ba3dc",
+    "source_url": "https://drive.google.com/file/d/1vQiqbIQZxjg77RVX6IDb72d7zabB9aKe/view",
+    "geometry": "meshes/bench_0010.json"
   }
 ]

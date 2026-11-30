@@ -1,0 +1,261 @@
+{
+  "source": {
+    "name": "metadata_modelnet40.csv",
+    "drive_id": "1BRHZnENn84oWHilxoWN5BvqOFbSDTKCn",
+    "url": "https://drive.google.com/file/d/1BRHZnENn84oWHilxoWN5BvqOFbSDTKCn/view",
+    "sha256": "7a42003fb9546d2b0fa00a7bc0892a81e31fe410cb56daf3267ec472c6b632a1",
+    "rows": 12311,
+    "columns": [
+      "object_id",
+      "class",
+      "split",
+      "object_path"
+    ]
+  },
+  "cleaning": {
+    "truncated_class_rows": 1308,
+    "rule": "class taken from object_id prefix before trailing model number"
+  },
+  "classes": [
+    {
+      "class": "chair",
+      "train": 889,
+      "test": 100,
+      "total": 989
+    },
+    {
+      "class": "sofa",
+      "train": 680,
+      "test": 100,
+      "total": 780
+    },
+    {
+      "class": "airplane",
+      "train": 626,
+      "test": 100,
+      "total": 726
+    },
+    {
+      "class": "bookshelf",
+      "train": 572,
+      "test": 100,
+      "total": 672
+    },
+    {
+      "class": "bed",
+      "train": 515,
+      "test": 100,
+      "total": 615
+    },
+    {
+      "class": "vase",
+      "train": 475,
+      "test": 100,
+      "total": 575
+    },
+    {
+      "class": "monitor",
+      "train": 465,
+      "test": 100,
+      "total": 565
+    },
+    {
+      "class": "table",
+      "train": 392,
+      "test": 100,
+      "total": 492
+    },
+    {
+      "class": "toilet",
+      "train": 344,
+      "test": 100,
+      "total": 444
+    },
+    {
+      "class": "bottle",
+      "train": 335,
+      "test": 100,
+      "total": 435
+    },
+    {
+      "class": "mantel",
+      "train": 284,
+      "test": 100,
+      "total": 384
+    },
+    {
+      "class": "tv_stand",
+      "train": 267,
+      "test": 100,
+      "total": 367
+    },
+    {
+      "class": "plant",
+      "train": 240,
+      "test": 100,
+      "total": 340
+    },
+    {
+      "class": "piano",
+      "train": 231,
+      "test": 100,
+      "total": 331
+    },
+    {
+      "class": "car",
+      "train": 197,
+      "test": 100,
+      "total": 297
+    },
+    {
+      "class": "desk",
+      "train": 200,
+      "test": 86,
+      "total": 286
+    },
+    {
+      "class": "dresser",
+      "train": 200,
+      "test": 86,
+      "total": 286
+    },
+    {
+      "class": "night_stand",
+      "train": 200,
+      "test": 86,
+      "total": 286
+    },
+    {
+      "class": "glass_box",
+      "train": 171,
+      "test": 100,
+      "total": 271
+    },
+    {
+      "class": "guitar",
+      "train": 155,
+      "test": 100,
+      "total": 255
+    },
+    {
+      "class": "range_hood",
+      "train": 115,
+      "test": 100,
+      "total": 215
+    },
+    {
+      "class": "bench",
+      "train": 173,
+      "test": 20,
+      "total": 193
+    },
+    {
+      "class": "cone",
+      "train": 167,
+      "test": 20,
+      "total": 187
+    },
+    {
+      "class": "tent",
+      "train": 163,
+      "test": 20,
+      "total": 183
+    },
+    {
+      "class": "flower_pot",
+      "train": 149,
+      "test": 20,
+      "total": 169
+    },
+    {
+      "class": "laptop",
+      "train": 149,
+      "test": 20,
+      "total": 169
+    },
+    {
+      "class": "keyboard",
+      "train": 145,
+      "test": 20,
+      "total": 165
+    },
+    {
+      "class": "curtain",
+      "train": 138,
+      "test": 20,
+      "total": 158
+    },
+    {
+      "class": "bathtub",
+      "train": 106,
+      "test": 50,
+      "total": 156
+    },
+    {
+      "class": "sink",
+      "train": 128,
+      "test": 20,
+      "total": 148
+    },
+    {
+      "class": "lamp",
+      "train": 124,
+      "test": 20,
+      "total": 144
+    },
+    {
+      "class": "stairs",
+      "train": 124,
+      "test": 20,
+      "total": 144
+    },
+    {
+      "class": "door",
+      "train": 109,
+      "test": 20,
+      "total": 129
+    },
+    {
+      "class": "radio",
+      "train": 104,
+      "test": 20,
+      "total": 124
+    },
+    {
+      "class": "xbox",
+      "train": 103,
+      "test": 20,
+      "total": 123
+    },
+    {
+      "class": "stool",
+      "train": 90,
+      "test": 20,
+      "total": 110
+    },
+    {
+      "class": "person",
+      "train": 88,
+      "test": 20,
+      "total": 108
+    },
+    {
+      "class": "wardrobe",
+      "train": 87,
+      "test": 20,
+      "total": 107
+    },
+    {
+      "class": "cup",
+      "train": 79,
+      "test": 20,
+      "total": 99
+    },
+    {
+      "class": "bowl",
+      "train": 64,
+      "test": 20,
+      "total": 84
+    }
+  ]
+}

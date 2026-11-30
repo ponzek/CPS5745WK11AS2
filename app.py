@@ -34,6 +34,10 @@ def furniture():
 def sanrio():
     return send_from_directory(DATA, "sanrio.json", mimetype="application/json")
 
+@app.get("/api/modelnet")
+def modelnet():
+    return send_from_directory(DATA, "modelnet_classes.json", mimetype="application/json")
+
 
 if __name__ == "__main__":
     app.run(port=5000, debug=False)

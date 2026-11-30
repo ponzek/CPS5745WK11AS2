@@ -11,12 +11,13 @@
 <body>
 <header><div><span class="icon" aria-hidden="true">🍮</span><h1>Pompompurin Café</h1><p>Which furniture categories fit your café budget?</p></div></header>
 <main>
-<section class="card mesh"><h2>Explore the chair models</h2>
-<label for="model">Chair mesh</label><select id="model"></select>
+<section class="card mesh"><h2>Explore the café models</h2>
+<label for="model">Mesh</label><select id="model"></select>
 <p class="hint">Drag to rotate · Scroll to zoom</p>
-<div id="viewer" aria-label="Interactive chair mesh"></div>
+<div id="viewer" aria-label="Interactive café mesh"></div>
 <p id="mesh-error" role="status"></p><dl id="measures"></dl>
-<p class="hint">Bounds use ModelNet coordinate units. These chairs provide design context for the catalog charts.</p>
+<div class="category-link"><span>Related catalog category: <strong id="related-category">—</strong></span> <button id="show-in-charts" type="button">Show in budget charts</button></div>
+<p class="hint">Bounds use ModelNet coordinate units. Category links are author-chosen by topic; no mesh is a specific IKEA product.</p>
 <a id="mesh-source" href="https://drive.google.com/drive/folders/1i8I1LW76CKk8ZkmxFJRdoC1e-qOMSxCi">ModelNet40 mesh source</a>
 </section>
 <section class="card prices"><h2>Plan the furniture budget</h2>
@@ -28,6 +29,15 @@
 <h3>Listings by price range</h3><div class="chart" id="histogram"></div>
 <a href="https://www.kaggle.com/datasets/ahmedkallam/ikea-sa-furniture-web-scraping">Kaggle dataset</a> ·
 <a href="https://github.com/rfordatascience/tidytuesday/tree/main/data/2020/2020-11-03">CSV mirror and data dictionary</a>
+</section>
+<section class="card modelnet"><h2>Inside the ModelNet40 dataset</h2>
+<p>12,311 3D models across 40 object classes in the instructor’s ModelNet40 metadata CSV.</p>
+<div class="filters"><label>Class group<select id="modelnet-filter"><option value="furniture">Furniture classes (12)</option><option value="all">All 40 classes</option></select></label></div>
+<p id="modelnet-legend"><span class="train-key">■ Train</span> · <span class="test-key">■ Test</span> · <span class="viewer-key">Bold labels</span> appear in the 3D viewer</p>
+<div class="chart" id="modelnet-chart"></div>
+<p class="hint">Truncated two-word class names (such as night → night_stand) were restored from object_id.</p>
+<a href="https://drive.google.com/file/d/1BRHZnENn84oWHilxoWN5BvqOFbSDTKCn/view">metadata_modelnet40.csv</a> ·
+<a href="https://drive.google.com/drive/folders/1i8I1LW76CKk8ZkmxFJRdoC1e-qOMSxCi">ModelNet40 folder</a>
 </section>
 <section class="card fan"><h2>Sanrio fan corner</h2>
 <p>How have Hello Kitty and Pompompurin ranked in the annual Sanrio character vote?</p>

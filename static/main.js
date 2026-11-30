@@ -8,10 +8,23 @@ async function get(path) {
   return response.json();
 }
 
+const CATEGORY_LINK = {
+  chair: 'Chairs',
+  table: 'Café furniture',
+  stool: 'Bar furniture',
+  bench: 'Outdoor furniture'
+};
+const meshesPromise = get('api/meshes');
+
 async function setupMeshes() {
-  const models = await get('api/meshes');
+  const models = await meshesPromise;
   const selector = $('model');
-  for (const mesh of models) selector.add(new Option(mesh.model_id, mesh.model_id));
+  for (const [cat, items] of d3.group(models, m => m.category)) {
+    const group = document.createElement('optgroup');
+    group.label = cat.charAt(0).toUpperCase() + cat.slice(1);
+    for (const mesh of items) group.append(new Option(mesh.model_id, mesh.model_id));
+    selector.append(group);
+  }
   selector.value = 'chair_0866';
   let draw;
   try {
@@ -67,7 +80,11 @@ async function setupMeshes() {
     const current = ++selection;
     const mesh = models.find(model => model.model_id === selector.value);
     $('mesh-source').href = mesh.source_url;
+    const related = CATEGORY_LINK[mesh.category] || '';
+    $('related-category').textContent = related || '—';
+    $('show-in-charts').disabled = !related;
     const rows = {
+      Category: mesh.category,
       Vertices: mesh.vertices,
       Triangles: mesh.triangles,
       'X × Y × Z spans': ['x','y','z'].map(axis => Number(mesh['extent_' + axis]).toFixed(2)).join(' × '),
@@ -96,6 +113,15 @@ async function setupMeshes() {
     }
   }
   selector.addEventListener('change', select);
+  $('show-in-charts').addEventListener('click', () => {
+    const mesh = models.find(model => model.model_id === selector.value);
+    const target = mesh && CATEGORY_LINK[mesh.category];
+    const catSelect = $('category');
+    if (!target || ![...catSelect.options].some(o => o.value === target)) return;
+    catSelect.value = target;
+    catSelect.dispatchEvent(new Event('change'));
+    catSelect.closest('.card').scrollIntoView({behavior: 'smooth', block: 'nearest'});
+  });
   await select();
 }
 
@@ -205,3 +231,49 @@ async function setupSanrio() {
   update();
 }
 setupSanrio().catch(() => { $('sanrio-chart').textContent = 'Sanrio rankings could not be loaded.'; });
+
+async function setupModelNet() {
+  const FURNITURE = new Set([
+    'bed', 'bench', 'bookshelf', 'chair', 'desk', 'dresser',
+    'night_stand', 'sofa', 'stool', 'table', 'tv_stand', 'wardrobe'
+  ]);
+  const [data, models] = await Promise.all([get('api/modelnet'), meshesPromise.catch(() => [])]);
+  const viewerCategories = new Set(models.map(m => m.category));
+  const filter = $('modelnet-filter');
+  function update() {
+    tip.hidden = true;
+    const rows = (filter.value === 'furniture'
+      ? data.classes.filter(d => FURNITURE.has(d.class))
+      : data.classes.slice()
+    ).sort((a, b) => d3.descending(a.total, b.total));
+    const height = rows.length * 18 + 60;
+    const plot = svg('modelnet-chart', 960, height, 'ModelNet40 models per class split into train and test');
+    const x = d3.scaleLinear([0, d3.max(rows, d => d.total)], [115, 930]).nice();
+    const y = d3.scaleBand(rows.map(d => d.class), [14, height - 46]).padding(0.24);
+    const yAxis = plot.append('g').attr('transform', 'translate(115,0)').call(d3.axisLeft(y).tickSize(0));
+    yAxis.selectAll('text').each(function(name) {
+      if (viewerCategories.has(name)) {
+        d3.select(this).style('font-weight', '700').style('fill', '#422817');
+      }
+    });
+    plot.append('g').attr('transform', `translate(0,${height - 46})`).call(d3.axisBottom(x).ticks(8));
+    plot.append('text').attr('x', 522).attr('y', height - 8).attr('text-anchor', 'middle').text('Number of models');
+    plot.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', x(0)).attr('y', d => y(d.class)).attr('height', y.bandwidth())
+      .attr('width', d => x(d.train) - x(0)).attr('fill', '#b56d38').style('pointer-events', 'none');
+    plot.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', d => x(d.train)).attr('y', d => y(d.class)).attr('height', y.bandwidth())
+      .attr('width', d => x(d.total) - x(d.train)).attr('fill', '#3c7a89').style('pointer-events', 'none');
+    plot.append('g').selectAll('rect').data(rows.filter(d => viewerCategories.has(d.class))).join('rect')
+      .attr('x', x(0)).attr('y', d => y(d.class)).attr('height', y.bandwidth())
+      .attr('width', d => x(d.total) - x(0)).attr('fill', 'none')
+      .attr('stroke', '#422817').attr('stroke-width', 1.5).style('pointer-events', 'none');
+    const hitBars = plot.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', x(0)).attr('y', d => y(d.class)).attr('height', y.bandwidth())
+      .attr('width', d => x(d.total) - x(0)).attr('fill', 'transparent');
+    tooltips(hitBars, d => `${d.class} · train ${d.train} · test ${d.test} · total ${d.total}`);
+  }
+  filter.addEventListener('change', update);
+  update();
+}
+setupModelNet().catch(() => { $('modelnet-chart').textContent = 'ModelNet40 metadata could not be loaded.'; });

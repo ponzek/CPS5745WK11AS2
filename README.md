@@ -1,6 +1,6 @@
 # Pompompurin Café
 
-An unofficial CPS 5745 classroom project by Karina Ponze. The café uses ModelNet40 chairs as visual inspiration and a historical IKEA Saudi Arabia catalog to explore furniture budgets. The ModelNet chair IDs and IKEA item IDs belong to separate datasets.
+An unofficial CPS 5745 classroom project by Karina Ponze. The café uses 11 ModelNet40 meshes (chairs, tables, stools, and benches) and the ModelNet40 metadata catalog alongside a historical IKEA Saudi Arabia catalog to explore furniture budgets. The ModelNet mesh IDs and IKEA item IDs belong to separate datasets.
 
 ## Run locally
 
@@ -9,7 +9,7 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
-Open http://127.0.0.1:5000. Select a chair and drag to rotate. The category selector and optional maximum price apply to both charts. Hover or tab to a bar for its exact value and listing count. The 2,000+ SAR bin includes all higher prices.
+Open http://127.0.0.1:5000. Select a chair, table, stool, or bench mesh and drag to rotate. Use **Show in budget charts** to filter the IKEA charts by that mesh category, or adjust the category selector and optional maximum price directly. Use the ModelNet40 class filter to switch between the 12 furniture classes and all 40 classes. Hover or tab to a bar for its exact values. The 2,000+ SAR bin includes all higher prices.
 
 ## Deploy Flask
 
@@ -21,12 +21,18 @@ On a CPU host that supports Python web services, upload the app or place the pro
 - `/api/meshes` returns the manifest, measurements, and min/max bounds.
 - `/api/meshes/<model_id>` returns one real indexed triangle mesh.
 - `/api/furniture` returns cleaned listings and cleaning counts.
+- `/api/modelnet` returns cleaned train/test counts for all 40 ModelNet40 classes.
 
 Three.js centers and scales a display copy for the orbit camera. Measurements come from the original exported coordinates. D3 groups the filtered records by category to calculate medians and counts records in fixed price bands.
 
 ## Mesh source
 
-[Instructor ModelNet40 folder](https://drive.google.com/drive/folders/1i8I1LW76CKk8ZkmxFJRdoC1e-qOMSxCi). The bundled JSON comes from the five source OFF files downloaded in the notebook. Original filenames, individual links, byte counts, and SHA-256 checksums are in `data/mesh_manifest.json`. Spans use source model-coordinate units and areas use squared model-coordinate units.
+[Instructor ModelNet40 folder](https://drive.google.com/drive/folders/1i8I1LW76CKk8ZkmxFJRdoC1e-qOMSxCi). The bundled JSON comes from 11 source OFF files downloaded in the notebook (five chairs, two tables, two stools, and two benches). Original filenames, individual links, byte counts, and SHA-256 checksums are in `data/mesh_manifest.json`. Spans use source model-coordinate units and areas use squared model-coordinate units. The category links between viewer meshes (`chair`, `table`, `stool`, `bench`) and IKEA categories (`Chairs`, `Café furniture`, `Bar furniture`, `Outdoor furniture`) are author-chosen by topic and do not represent product matches.
+
+## ModelNet40 metadata
+
+- [metadata_modelnet40.csv](https://drive.google.com/file/d/1BRHZnENn84oWHilxoWN5BvqOFbSDTKCn/view) from the instructor ModelNet40 folder, downloaded November 30, 2026. The CSV contains 12,311 records across 40 object classes with columns `object_id`, `class`, `split`, and `object_path`.
+- In 1,308 rows across five two-word classes (`flower_pot`, `glass_box`, `night_stand`, `range_hood`, `tv_stand`), both `class` and the folder prefix in `object_path` truncate the name at the underscore (for example, `night`). Full class names were restored from `object_id` by stripping the trailing model index. Exact counts, source hash, and cleaning details are in `data/modelnet_classes.json`.
 
 ## Furniture data
 
@@ -44,9 +50,10 @@ python prepare_data.py ikea.csv
 
 ## Findings
 
-1. Chair 0866 has 2,864 imported triangles versus 688 in Chair 0884, roughly 4.16 times as many. Its Z span is about 30.84 model units versus 41.00 in Chair 0884.
+1. Chair 0866 has 2,864 imported triangles versus 688 in Chair 0884, roughly 4.16 times as many, and 288 in Table 0004 (about 9.94 times as many). Chair 0866's Z span is about 30.84 model units versus 41.00 in Chair 0884, while Bench 0010 spans 534.12 × 1599.15 × 942.84 model units—showing that ModelNet40 files are not scaled to real-world dimensions.
 2. Among the four displayed categories, Outdoor furniture has the lowest unfiltered median at 313.70 SAR across 216 listings. Bar furniture has the highest at 445 SAR across 47 listings.
 3. With a maximum of 500 SAR, 251 of 481 Chair listings qualify, or 52.2%. In Café furniture, 17 of 26 qualify, or 65.4%. The percentages describe this catalog snapshot.
+4. Across all 12,311 models in `metadata_modelnet40.csv`, `chair` is the largest class overall with 989 models (889 train, 100 test, or 8.0%). Among the 12 furniture classes, `wardrobe` (107 models) and `stool` (110 models: 90 train, 20 test) are the smallest, compared with 492 models for `table` and 193 for `bench`.
 
 ## Sanrio fan corner
 
