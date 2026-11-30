@@ -55,6 +55,10 @@ python prepare_data.py ikea.csv
 3. With a maximum of 500 SAR, 251 of 481 Chair listings qualify, or 52.2%. In Café furniture, 17 of 26 qualify, or 65.4%. The percentages describe this catalog snapshot.
 4. Across all 12,311 models in `metadata_modelnet40.csv`, `chair` is the largest class overall with 989 models (889 train, 100 test, or 8.0%). Among the 12 furniture classes, `wardrobe` (107 models) and `stool` (110 models: 90 train, 20 test) are the smallest, compared with 492 models for `table` and 193 for `bench`.
 
+## AI collaboration note
+
+ChatGPT helped organize the project. Antigravity helped put it through GitHub for deployment. It also added the extra ModelNet40 table, stool, and bench meshes and the ModelNet40 metadata chart.
+
 ## Sanrio fan corner
 
 `/api/sanrio` serves 69 rank records. The [Kaggle source](https://www.kaggle.com/datasets/alyahh/sanrio-character-rankings-top-10-19862024), marked MIT on Kaggle and downloaded November 30, 2026, contains 390 top-ten entries for 1986–2024. From those entries the app keeps Year, Rank, and Character Name for Hello Kitty (39) and Pompompurin (26). Four rows extend the series using Sanrio's official [2025](https://www.sanrio.co.jp/special/characterranking/2025/en/result/) and [2026](https://www.sanrio.co.jp/special/characterranking/2026/en/result/) overall results. The chart shows ordinal rank, with breaks wherever a character is absent from the top ten. This section supplements the café furniture analysis.
