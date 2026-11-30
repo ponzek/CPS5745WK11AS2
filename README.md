@@ -59,6 +59,8 @@ python prepare_data.py ikea.csv
 
 ChatGPT helped organize the project. Antigravity helped put it through GitHub for deployment. It also added the extra ModelNet40 table, stool, and bench meshes and the ModelNet40 metadata chart.
 
+One AI suggestion was to restore truncated two-word ModelNet40 class names (for example, `night` → `night_stand`) from `object_id`, because both the `class` column and the `object_path` folder were cut at the underscore. This was verified by checking that the cleaned data has exactly 40 classes totaling 12,311 models, and that 1,308 rows across `flower_pot`, `glass_box`, `night_stand`, `range_hood`, and `tv_stand` were restored. The fix was kept.
+
 ## Sanrio fan corner
 
 `/api/sanrio` serves 69 rank records. The [Kaggle source](https://www.kaggle.com/datasets/alyahh/sanrio-character-rankings-top-10-19862024), marked MIT on Kaggle and downloaded November 30, 2026, contains 390 top-ten entries for 1986–2024. From those entries the app keeps Year, Rank, and Character Name for Hello Kitty (39) and Pompompurin (26). Four rows extend the series using Sanrio's official [2025](https://www.sanrio.co.jp/special/characterranking/2025/en/result/) and [2026](https://www.sanrio.co.jp/special/characterranking/2026/en/result/) overall results. The chart shows ordinal rank, with breaks wherever a character is absent from the top ten. This section supplements the café furniture analysis.
