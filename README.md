@@ -48,10 +48,6 @@ python prepare_data.py ikea.csv
 2. Among the four displayed categories, Outdoor furniture has the lowest unfiltered median at 313.70 SAR across 216 listings. Bar furniture has the highest at 445 SAR across 47 listings.
 3. With a maximum of 500 SAR, 251 of 481 Chair listings qualify, or 52.2%. In Café furniture, 17 of 26 qualify, or 65.4%. The percentages describe this catalog snapshot.
 
-## AI collaboration note draft
-
-AI suggested keeping both charts linked to a shared category and maximum-price filter. For verification, the number of chair listings priced at 500 SAR or less was independently counted from the cleaned CSV records and compared with the browser result of 251. The shared filter was retained. Review and describe the check you personally ran before submitting.
-
 ## Sanrio fan corner
 
 `/api/sanrio` serves 69 rank records. The [Kaggle source](https://www.kaggle.com/datasets/alyahh/sanrio-character-rankings-top-10-19862024), marked MIT on Kaggle and downloaded November 30, 2026, contains 390 top-ten entries for 1986–2024. From those entries the app keeps Year, Rank, and Character Name for Hello Kitty (39) and Pompompurin (26). Four rows extend the series using Sanrio's official [2025](https://www.sanrio.co.jp/special/characterranking/2025/en/result/) and [2026](https://www.sanrio.co.jp/special/characterranking/2026/en/result/) overall results. The chart shows ordinal rank, with breaks wherever a character is absent from the top ten. This section supplements the café furniture analysis.
