@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pompompurin Café | Seating Planner</title>
+<link rel="stylesheet" href="static/style.css">
+<script type="importmap">{"imports":{"three":"./static/vendor/three.module.js","three/addons/":"./static/vendor/addons/"}}</script>
+<script defer src="static/vendor/d3.min.js"></script>
+<script type="module" src="static/main.js"></script>
+</head>
+<body>
+<header><div><span class="icon" aria-hidden="true">🍮</span><h1>Pompompurin Café</h1><p>Which furniture categories fit your café budget?</p></div></header>
+<main>
+<section class="card mesh"><h2>Explore the chair models</h2>
+<label for="model">Chair mesh</label><select id="model"></select>
+<p class="hint">Drag to rotate · Scroll to zoom</p>
+<div id="viewer" aria-label="Interactive chair mesh"></div>
+<p id="mesh-error" role="status"></p><dl id="measures"></dl>
+<p class="hint">Bounds use ModelNet coordinate units. These chairs provide design context for the catalog charts.</p>
+<a id="mesh-source" href="https://drive.google.com/drive/folders/1i8I1LW76CKk8ZkmxFJRdoC1e-qOMSxCi">ModelNet40 mesh source</a>
+</section>
+<section class="card prices"><h2>Plan the furniture budget</h2>
+<p>IKEA Saudi Arabia catalog snapshot · April 2020 · Prices in Saudi riyals (SAR)</p>
+<div class="filters"><label>Category<select id="category"><option value="">All categories</option></select></label>
+<label>Maximum price (SAR)<input id="budget" type="number" min="0" step="any" placeholder="Any price"></label></div>
+<p id="count" role="status"></p>
+<h3>Median price by category</h3><div class="chart" id="medians"></div>
+<h3>Listings by price range</h3><div class="chart" id="histogram"></div>
+<a href="https://www.kaggle.com/datasets/ahmedkallam/ikea-sa-furniture-web-scraping">Kaggle dataset</a> ·
+<a href="https://github.com/rfordatascience/tidytuesday/tree/main/data/2020/2020-11-03">CSV mirror and data dictionary</a>
+</section>
+<section class="card fan"><h2>Sanrio fan corner</h2>
+<p>How have Hello Kitty and Pompompurin ranked in the annual Sanrio character vote?</p>
+<label>Character <select id="sanrio-character"><option value="">Both characters</option><option>Hello Kitty</option><option>Pompompurin</option></select></label>
+<p id="sanrio-legend"><span class="kitty-key">● Hello Kitty</span> · <span class="purin-key">● Pompompurin</span></p>
+<div class="chart" id="sanrio-chart"></div>
+<p class="hint">Gaps indicate years outside the dataset’s top 10. Rank 1 is the highest placement.</p>
+<a href="https://www.kaggle.com/datasets/alyahh/sanrio-character-rankings-top-10-19862024">Kaggle rankings, 1986–2024</a> ·
+<a href="https://www.sanrio.co.jp/special/characterranking/2025/en/result/">Sanrio 2025</a> ·
+<a href="https://www.sanrio.co.jp/special/characterranking/2026/en/result/">Sanrio 2026</a>
+</section></main><div id="tooltip" role="tooltip" hidden></div>
+</body></html>

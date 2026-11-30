@@ -1,0 +1,207 @@
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+const $ = id => document.getElementById(id);
+async function get(path) {
+  const response = await fetch(path);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
+
+async function setupMeshes() {
+  const models = await get('api/meshes');
+  const selector = $('model');
+  for (const mesh of models) selector.add(new Option(mesh.model_id, mesh.model_id));
+  selector.value = 'chair_0866';
+  let draw;
+  try {
+    const host = $('viewer');
+    const renderer = new THREE.WebGLRenderer({antialias: true});
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    host.append(renderer.domElement);
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#fff0c9');
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.01, 100);
+    camera.up.set(0, 0, 1);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    const sun = new THREE.DirectionalLight('#fff4d9', 2.4);
+    sun.position.set(3, -4, 7);
+    scene.add(sun, new THREE.HemisphereLight('#fff8df', '#80522c', 1.6));
+    const material = new THREE.MeshStandardMaterial({color: '#b96c34', side: THREE.DoubleSide});
+    let mesh;
+    new ResizeObserver(() => {
+      const {clientWidth: width, clientHeight: height} = host;
+      if (!width || !height) return;
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height);
+      renderer.render(scene, camera);
+    }).observe(host);
+    controls.addEventListener('change', () => renderer.render(scene, camera));
+    draw = data => {
+      if (mesh) {
+        scene.remove(mesh);
+        mesh.geometry.dispose();
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.Float32BufferAttribute(data.vertices.flat(), 3));
+      geometry.setIndex(data.triangles.flat());
+      geometry.center();
+      geometry.computeBoundingSphere();
+      geometry.computeVertexNormals();
+      mesh = new THREE.Mesh(geometry, material);
+      mesh.scale.setScalar(1 / geometry.boundingSphere.radius);
+      scene.add(mesh);
+      const distance = 3.6 * Math.max(1, 1 / camera.aspect);
+      camera.position.set(distance * .65, -distance * .65, distance * .45);
+      controls.target.set(0, 0, 0);
+      controls.update();
+      renderer.render(scene, camera);
+    };
+  } catch {
+    $('mesh-error').textContent = 'The 3D viewer requires browser WebGL. Measurements are still available.';
+  }
+
+  let selection = 0;
+  async function select() {
+    const current = ++selection;
+    const mesh = models.find(model => model.model_id === selector.value);
+    $('mesh-source').href = mesh.source_url;
+    const rows = {
+      Vertices: mesh.vertices,
+      Triangles: mesh.triangles,
+      'X × Y × Z spans': ['x','y','z'].map(axis => Number(mesh['extent_' + axis]).toFixed(2)).join(' × '),
+      'Bounds min (X, Y, Z)': mesh.bounds_min_xyz.join(', '),
+      'Bounds max (X, Y, Z)': mesh.bounds_max_xyz.join(', '),
+      'Surface area (model units²)': Number(mesh.surface_area).toFixed(2),
+      Watertight: mesh.watertight === 'True' ? 'Yes' : 'No'
+    };
+    $('measures').replaceChildren();
+    for (const [label, value] of Object.entries(rows)) {
+      const term = document.createElement('dt');
+      const definition = document.createElement('dd');
+      term.textContent = label;
+      definition.textContent = value;
+      $('measures').append(term, definition);
+    }
+    if (!draw) return;
+    try {
+      const data = await get('api/meshes/' + encodeURIComponent(mesh.model_id));
+      if (current === selection) {
+        draw(data);
+        $('mesh-error').textContent = '';
+      }
+    } catch {
+      if (current === selection) $('mesh-error').textContent = 'The selected mesh could not be displayed.';
+    }
+  }
+  selector.addEventListener('change', select);
+  await select();
+}
+
+const d3 = window.d3;
+const tip = $('tooltip');
+const currency = d3.format(',.2f');
+function tooltips(bars, label) {
+  function show(event, datum) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    tip.textContent = label(datum);
+    tip.hidden = false;
+    tip.style.left = Math.max(0, Math.min(innerWidth - tip.offsetWidth - 8, (event.clientX || rect.left) + 10)) + 'px';
+    tip.style.top = Math.max(0, (event.clientY || rect.top) - tip.offsetHeight - 10) + 'px';
+  }
+  bars.attr('tabindex', 0).attr('aria-label', label)
+    .on('pointerenter pointermove focus', show)
+    .on('pointerleave blur', () => { tip.hidden = true; });
+}
+function svg(id, width, height, label) {
+  $(id).replaceChildren();
+  return d3.select($(id)).append('svg').attr('viewBox', [0, 0, width, height])
+    .attr('role', 'group').attr('aria-label', label);
+}
+function medians(rows) {
+  const grouped = d3.rollups(rows, values => ({count: values.length, price: d3.median(values, d => d.price)}), d => d.category)
+    .sort((a,b) => d3.descending(a[1].price, b[1].price));
+  const plot = svg('medians', 620, 195, 'Median catalog price by category');
+  const x = d3.scaleLinear([0, d3.max(grouped, d => d[1].price)], [135, 600]).nice();
+  const y = d3.scaleBand(grouped.map(d => d[0]), [12, 146]).padding(.24);
+  plot.append('g').attr('transform','translate(135,0)').call(d3.axisLeft(y).tickSize(0));
+  plot.append('g').attr('transform','translate(0,146)').call(d3.axisBottom(x).ticks(6));
+  plot.append('text').attr('x',365).attr('y',187).attr('text-anchor','middle').text('Median price (SAR)');
+  const bars = plot.selectAll('rect').data(grouped).join('rect').attr('x',135)
+    .attr('y',d => y(d[0])).attr('height',y.bandwidth()).attr('width',d => x(d[1].price) - 135).attr('fill','#b56d38');
+  tooltips(bars, ([name, d]) => `${name}: ${currency(d.price)} SAR median · ${d.count} listings`);
+}
+function histogram(rows) {
+  const limits = [0, 100, 250, 500, 1000, 2000, Infinity];
+  const bins = limits.slice(0,-1).map((low,i) => {
+    const high = limits[i+1];
+    return {label: Number.isFinite(high) ? `${low}–<${high}` : `${low}+`,
+      count: rows.filter(d => d.price >= low && d.price < high).length};
+  });
+  const plot = svg('histogram', 620, 214, 'Number of listings in each price range');
+  const x = d3.scaleBand(bins.map(d => d.label), [66, 605]).padding(.23);
+  const y = d3.scaleLinear([0, d3.max(bins, d => d.count)], [161, 14]).nice();
+  plot.append('g').attr('transform','translate(0,161)').call(d3.axisBottom(x).tickSize(0));
+  plot.append('g').attr('transform','translate(66,0)').call(d3.axisLeft(y).ticks(5).tickFormat(d => Number.isInteger(d) ? d : ''));
+  plot.append('text').attr('x',335).attr('y',202).attr('text-anchor','middle').text('Price range (SAR)');
+  plot.append('text').attr('transform','translate(17,86) rotate(-90)').attr('text-anchor','middle').text('Listings');
+  const bars = plot.selectAll('rect').data(bins.filter(d => d.count)).join('rect')
+    .attr('x',d => x(d.label)).attr('y',d => y(d.count)).attr('width',x.bandwidth())
+    .attr('height',d => y(0)-y(d.count)).attr('fill','#c38824');
+  tooltips(bars,d => `${d.label} SAR · ${d.count} listings`);
+}
+async function setupCharts() {
+  const {rows} = await get('api/furniture');
+  for (const name of [...new Set(rows.map(d => d.category))].sort()) $('category').add(new Option(name));
+  function update() {
+    tip.hidden = true;
+    const category = $('category').value;
+    const maximum = $('budget').value === '' ? Infinity : Number($('budget').value);
+    const filtered = rows.filter(d => (!category || d.category === category) && d.price <= maximum);
+    $('count').textContent = `${filtered.length} of ${rows.length} listings`;
+    if (!filtered.length) {
+      $('medians').textContent = $('histogram').textContent = 'No listings match these filters.';
+      return;
+    }
+    medians(filtered);
+    histogram(filtered);
+  }
+  $('category').addEventListener('change',update);
+  $('budget').addEventListener('input',update);
+  update();
+}
+setupMeshes().catch(() => { $('mesh-error').textContent = 'Mesh data could not be loaded.'; });
+setupCharts().catch(() => { $('count').textContent = 'Catalog data could not be loaded.'; });
+
+async function setupSanrio() {
+  const records = d3.group(await get('api/sanrio'), d => d.character);
+  const selector = $('sanrio-character');
+  const colors = {'Hello Kitty': '#ae3169', Pompompurin: '#a56510'};
+  function update() {
+    tip.hidden = true;
+    const plot = svg('sanrio-chart', 960, 300, 'Annual Sanrio top-ten character rankings');
+    const x = d3.scaleLinear([1986, 2026], [64, 932]);
+    const y = d3.scaleLinear([1, 10], [20, 236]);
+    plot.append('g').attr('transform','translate(0,250)')
+      .call(d3.axisBottom(x).tickValues([1986,1990,1995,2000,2005,2010,2015,2020,2026]).tickFormat(d3.format('d')));
+    plot.append('g').attr('transform','translate(64,0)')
+      .call(d3.axisLeft(y).tickValues(d3.range(1,11)));
+    plot.append('text').attr('x',498).attr('y',290).attr('text-anchor','middle').text('Year');
+    plot.append('text').attr('transform','translate(20,128) rotate(-90)').attr('text-anchor','middle').text('Overall rank');
+    for (const [name, rows] of records) {
+      if (selector.value && selector.value !== name) continue;
+      const byYear = d3.index(rows, d => d.year);
+      const series = d3.range(1986, 2027).map(year => byYear.get(year));
+      const line = d3.line().defined(Boolean).x(d => x(d.year)).y(d => y(d.rank));
+      plot.append('path').attr('d',line(series)).attr('fill','none')
+        .attr('stroke',colors[name]).attr('stroke-width',2.5);
+      const points = plot.append('g').selectAll('circle').data(rows).join('circle')
+        .attr('cx',d => x(d.year)).attr('cy',d => y(d.rank)).attr('r',4).attr('fill',colors[name]);
+      tooltips(points,d => `${name} · ${d.year} · rank #${d.rank}`);
+    }
+  }
+  selector.addEventListener('change', update);
+  update();
+}
+setupSanrio().catch(() => { $('sanrio-chart').textContent = 'Sanrio rankings could not be loaded.'; });
